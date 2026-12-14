@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dünya Dansları Ansiklopedisi</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c26;
+      --surface-2: #222836;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f43f5e;
+      --accent-2: #8b5cf6;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #241736 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 24px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 28px;
+      font-size: 1rem;
+    }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto 28px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 300px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .stats {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(244, 63, 94, 0.45);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .region-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: #e5e7eb;
+    }
+
+    .style-tag {
+      font-size: 0.78rem;
+      color: #fda4af;
+      font-weight: 500;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .origin {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      font-size: 0.92rem;
+      color: #d1d5db;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .detail-link {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal h2 {
+      font-size: 1.65rem;
+      margin-bottom: 6px;
+      padding-right: 36px;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .modal p {
+      color: #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: #d1d5db;
+    }
+
+    .info-box strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">Kültürel Hareket Rehberi</div>
+    <h1>Dünya Dansları Ansiklopedisi</h1>
+    <p class="subtitle">
+      Farklı kıtalardan halk, sokak, latin, klasik ve modern dans türlerini keşfet; bölgeye veya tarza göre filtrele.
+    </p>
+  </header>
+
+  <section class="controls">
+    <div class="search-row">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Dans adı, ülke veya ritim ara (ör. Salsa, Halay, Hip-Hop)..."
+          aria-label="Dans ara"
+        />
+      </div>
+      <div class="stats" id="statsText"></div>
+    </div>
+
+    <div>
+      <div class="filter-group" id="regionFilters" aria-label="Bölge filtreleri"></div>
+    </div>
+    <div>
+      <div class="filter-group" id="styleFilters" aria-label="Tarz filtreleri"></div>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="danceGrid"></div>
+    <div class="empty" id="emptyState" style="display: none;">
+      Arama veya filtre kriterlerine uygun dans bulunamadı.
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="close-btn" id="closeModal" aria-label="Pencereyi kapat">✕</button>
+      <h2 id="modalTitle"></h2>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p id="modalDesc"></p>
+      <div class="info-box">
+        <strong>Temel Özellik & Ritim:</strong> <span id="modalRhythm"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dances = [
+      {
+        name: "Halay",
+        region: "Asya / Orta Doğu",
+        style: "Halk Dansı",
+        origin: "Türkiye & Orta Doğu",
+        rhythm: "Davul ve zurna eşliğinde el ele tutuşularak çizilen sıra ve çember figürleri",
+        desc: "Düğünlerden kutlamalara kadar pek çok toplumsal etkinlikte oynanan, bölgeye göre hızlanan ve çeşitlenen köklü bir halk dansıdır."
+      },
+      {
+        name: "Zeybek",
+        region: "Avrupa / Anadolu",
+        style: "Halk Dansı",
+        origin: "Ege Bölgesi, Türkiye",
+        rhythm: "9/8'lik ağır ve tok ritimler",
+        desc: "Yiğitlik, kararlılık ve vakur duruşu yansıtan; diz çökme, kol açma ve ağır adımlarla karakterize edilen geleneksel dans türüdür."
+      },
+      {
+        name: "Salsa",
+        region: "Amerika",
+        style: "Latin & Sosyal",
+        origin: "Küba & New York",
+        rhythm: "4/4'lük clave ritmi üzerine hızlı adım kalıpları",
+        desc: "Afrika, Küba ve Karayip müzik geleneklerinden beslenen; akıcı dönüşler, ritmik kalça hareketleri ve partner uyumuna dayalı enerjik bir danstır."
+      },
+      {
+        name: "Tango",
+        region: "Amerika",
+        style: "Çift / Sosyal",
+        origin: "Arjantin & Uruguay (Buenos Aires / Montevideo)",
+        rhythm: "2/4 veya 4/4'lük dramatik, senkoplu ritimler",
+        desc: "Yakın tutuş, keskin duraklamalar, yürüyüş zarafeti ve doğaçlama adımlarla öne çıkan tutkulu bir çift dansıdır."
+      },
+      {
+        name: "Samba",
+        region: "Amerika",
+        style: "Latin & Karnaval",
+        origin: "Brezilya",
+        rhythm: "2/4'lük yoğun perküsyon ve senkoplu samba ritmi",
+        desc: "Afro-Brezilya köklerine sahip, karnaval geçitlerinden salon danslarına uzanan canlı ve ritmik bir dans geleneğidir."
+      },
+      {
+        name: "Hip-Hop (Breakdance & Freestyle)",
+        region: "Amerika",
+        style: "Sokak Dansı",
+        origin: "New York, ABD",
+        rhythm: "Breakbeat, funk ve rap altyapıları",
+        desc: "Sokak kültürüyle doğan; top rock, footwork, freeze ve doğaçlama akışları birleştiren dinamik ve yaratıcı bir dans formudur."
+      },
+      {
+        name: "Bale",
+        region: "Avrupa",
+        style: "Klasik & Sahne",
+        origin: "İtalya Rönesansı & Fransa",
+        rhythm: "Klasik orkestra ölçülerine göre dengeli ve teknik tempo",
+        desc: "Dışa dönük ayak pozisyonları, dik duruş, sıçramalar ve estetik hatlara dayanan temel sahne dansı disiplindir."
+      },
+      {
+        name: "Flamenko",
+        region: "Avrupa",
+        style: "Halk & Sahne",
+        origin: "Endülüs, İspanya",
+        rhythm: "Compás adı verilen 12 zamanlı veya ölçülü gitar/palmas ritimleri",
+        desc: "Gitar, şan ve el çırpma (palmas) eşliğinde güçlü ayak vuruşları (zapateado), kol hareketleri ve yoğun duygu ifadesi içeren geleneksel sanattır."
+      },
+      {
+        name: "Vals",
+        region: "Avrupa",
+        style: "Klasik & Çift",
+        origin: "Avusturya & Güney Almanya",
+        rhythm: "3/4'lük 'üm-pa-pa' akıcı ölçü",
+        desc: "Kapalı tutuşta salınım ve dönüş hareketleriyle ilerleyen, zarif ve akıcı bir salon dansıdır."
+      },
+      {
+        name: "Kathak",
+        region: "Asya",
+        style: "Klasik & Sahne",
+        origin: "Kuzey Hindistan",
+        rhythm: "Tabla eşliğinde karmaşık ayak ritimleri (tatkar) ve dönüşler",
+        desc: "Hikaye anlatıcılığı, hızlı dönüşler (chakkars), ritmik ayak vuruşları ve yüz ifadeleriyle (abhinaya) tanınan klasik Hint dansıdır."
+      },
+      {
+        name: "Bharatanatyam",
+        region: "Asya",
+        style: "Klasik & Sahne",
+        origin: "Tamil Nadu, Güney Hindistan",
+        rhythm: "Karnatik müzik ve mridangam ritmik kalıpları",
+        desc: "Geometrik duruşlar, el hareketleri (mudralar) ve derin ifade gücüyle öne çıkan en eski klasik Hint dans geleneklerinden biridir."
+      },
+      {
+        name: "Geleneksel Afrobeats / Afrodance",
+        region: "Afrika",
+        style: "Sokak & Sosyal",
+        origin: "Batı Afrika (Nijerya, Gana vb.)",
+        rhythm: "Senkoplu vurmalı çalgılar ve modern Afrobeats ritimleri",
+        desc: "Yere yakın yaylanma, enerjik ayak ve omuz hareketleri ile topluluk enerjisini buluşturan çağdaş ve geleneksel esintili bir dans tarzıdır."
+      },
+      {
+        name: "Kizomba",
+        region: "Afrika",
+        style: "Çift / Sosyal",
+        origin: "Angola",
+        rhythm: "Semba kökenli yumuşak, yavaş ve akıcı ritimler",
+        desc: "Müzikle bütünleşen yumuşak ağırlık aktarımları, yakın iletişim ve akıcı adımlarla oynanan sosyal çift dansıdır."
+      },
+      {
+        name: "Haka",
+        region: "Okyanusya",
+        style: "Halk & Tören",
+        origin: "Yeni Zelanda (Maori kültürü)",
+        rhythm: "Çığlıklar, göğüs/bacak vurma ve senkronize ayak hareketleri",
+        desc: "Maori kültüründe karşılama, kutlama, saygı veya meydan okuma amacıyla sergilenen güçlü bir törensel dans geleneğidir."
+      },
+      {
+        name: "Çağdaş Dans (Contemporary)",
+        region: "Avrupa",
+        style: "Klasik & Sahne",
+        origin: "Avrupa & ABD",
+        rhythm: "Değişken ölçüler, deneysel müzik veya sessizlik",
+        desc: "Bale tekniğini yerçekimiyle çalışma, zemin hareketleri, kasılma-gevşeme ve özgür ifadeyle harmanlayan sahne dansıdır."
+      },
+      {
+        name: "Bachata",
+        region: "Amerika",
+        style: "Latin & Sosyal",
+        origin: "Dominik Cumhuriyeti",
+        rhythm: "4/4'lük vurgulu 4. vuruş ('tap') içeren gitar ağırlıklı ritim",
+        desc: "Üç adım ve bir vurgu hareketinin temelini oluşturduğu; geleneksel ayak süslemelerinden modern akıcılığa uzanan popüler bir dans türüdür."
+      }
+    ];
+
+    const state = {
+      search: "",
+      region: "Tümü",
+      style: "Tümü"
+    };
+
+    const danceGrid = document.getElementById("danceGrid");
+    const emptyState = document.getElementById("emptyState");
+    const statsText = document.getElementById("statsText");
+    const searchInput = document.getElementById("searchInput");
+    const regionFilters = document.getElementById("regionFilters");
+    const styleFilters = document.getElementById("styleFilters");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalRhythm = document.getElementById("modalRhythm");
+
+    const regions = ["Tümü", ...new Set(dances.map(d => d.region))];
+    const styles = ["Tümü", ...new Set(dances.map(d => d.style))];
+
+    function renderFilterButtons(container, items, key) {
+      container.innerHTML = "";
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `filter-btn ${state[key] === item ? "active" : ""}`;
+        btn.textContent = item;
+        btn.addEventListener("click", () => {
+          state[key] = item;
+          renderFilterButtons(regionFilters, regions, "region");
+          renderFilterButtons(styleFilters, styles, "style");
+          renderDances();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getFilteredDances() {
+      const q = state.search.trim().toLowerCase();
+      return dances.filter(d => {
+        const matchesRegion = state.region === "Tümü" || d.region === state.region;
+        const matchesStyle = state.style === "Tümü" || d.style === state.style;
+        const matchesQuery =
+          !q ||
+          d.name.toLowerCase().includes(q) ||
+          d.origin.toLowerCase().includes(q) ||
+          d.rhythm.toLowerCase().includes(q) ||
+          d.desc.toLowerCase().includes(q);
+        return matchesRegion && matchesStyle && matchesQuery;
+      });
+    }
+
+    function openModal(dance) {
+      modalTitle.textContent = dance.name;
+      modalMeta.innerHTML = `
+        <span class="region-tag">${dance.region}</span>
+        <span class="region-tag">${dance.style}</span>
+        <span class="region-tag">${dance.origin}</span>
+      `;
+      modalDesc.textContent = dance.desc;
+      modalRhythm.textContent = dance.rhythm;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    function renderDances() {
+      const filtered = getFilteredDances();
+      statsText.textContent = `${filtered.length} / ${dances.length} dans gösteriliyor`;
+      danceGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      filtered.forEach(dance => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="region-tag">${dance.region}</span>
+              <span class="style-tag">${dance.style}</span>
+            </div>
+            <h2 style="margin-top: 12px;">${dance.name}</h2>
+            <div class="origin">${dance.origin}</div>
+            <p class="desc">${dance.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span>${dance.rhythm}</span>
+            <span class="detail-link">Detay →</span>
+          </div>
+        `;
+        card.addEventListener("click", () => openModal(dance));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal(dance);
+          }
+        });
+        danceGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderDances();
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    renderFilterButtons(regionFilters, regions, "region");
+    renderFilterButtons(styleFilters, styles, "style");
+    renderDances();
+  </script>
+</body>
+</html>
